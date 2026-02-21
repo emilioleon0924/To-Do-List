@@ -12,6 +12,8 @@ public class App {
             System.out.println("\n===To-Do List===\n");
             System.out.println("1. Agregar Tarea");
             System.out.println("2. Listar Tareas");
+            System.out.println("4. Eliminar Tarea");
+            System.out.println("5. Salir");
 
             System.out.println("Elige tu opción: ");
             String op = sc.nextLine();
@@ -28,11 +30,18 @@ public class App {
                         System.out.println((i + 1) + ". " + tarea.get(i));
                     }    
                     break;
-                default:
+                case "3":
                     break;
+                case "4":
+                    System.out.println("Elige una tarea a eliminar: ");
+                    int num = sc.nextInt();
+                    sc.nextLine(); 
+                    tarea.remove(num - 1);
+                    break;
+                case "5":
+                    sc.close();
+                    return;
             }
-
-            sc.close();
         }
     }
 }
