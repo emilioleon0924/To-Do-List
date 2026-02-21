@@ -1,46 +1,104 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.*;
 
 public class App {
-    public static void main(String[] args) throws Exception {
-        
-    Scanner sc = new Scanner(System.in);
-    ArrayList<String> tarea = new ArrayList<>();
 
+    public static void guardarTareas(ArrayList<String> tareas) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("tareas.txt"))) {
+            for (String tarea : tareas) {
+                writer.write(tarea);
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Error al guardar las tareas.");
+        }
+    }
+
+    public static void cargarTareas(ArrayList<String> tareas) {
+        File archivo = new File("tareas.txt");
+        if (!archivo.exists()) return;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = reader.readLine()) != null) {
+                tareas.add(linea);
+            }
+        } catch (IOException e) {
+            System.out.println("Error al cargar las tareas.");
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        ArrayList<String> tareas = new ArrayList<>();
+
+        // Cargar tareas al iniciar
+        cargarTareas(tareas);
 
         while (true) {
-            System.out.println("\n===To-Do List===\n");
-            System.out.println("1. Agregar Tarea");
-            System.out.println("2. Listar Tareas");
-            System.out.println("4. Eliminar Tarea");
+            System.out.println("\n=== To-Do List ===");
+            System.out.println("1. Agregar tarea");
+            System.out.println("2. Listar tareas");
+            System.out.println("4. Eliminar tarea");
             System.out.println("5. Salir");
+            System.out.print("Elige una opción: ");
 
-            System.out.println("Elige tu opción: ");
             String op = sc.nextLine();
 
             switch (op) {
+
                 case "1":
-                    System.out.println("Escribe tu tarea a agregar: ");
+                    System.out.print("Escribe tu tarea: ");
                     String act = sc.nextLine();
-                    tarea.add(act);     
+                    tareas.add(act);
+                    System.out.println("Tarea agregada");
                     break;
+
                 case "2":
-                    System.out.println("Lista de cosas por hacer: ");
-                    for (int i = 0; i < tarea.size(); i++) {
-                        System.out.println((i + 1) + ". " + tarea.get(i));
-                    }    
+                    if (tareas.isEmpty()) {
+                        System.out.println("No hay tareas aún.");
+                    } else {
+                        System.out.println("Lista de tareas:");
+                        for (int i = 0; i < tareas.size(); i++) {
+                            System.out.println((i + 1) + ". " + tareas.get(i));
+                        }
+                    }
                     break;
-                case "3":
-                    break;
+
                 case "4":
-                    System.out.println("Elige una tarea a eliminar: ");
-                    int num = sc.nextInt();
-                    sc.nextLine(); 
-                    tarea.remove(num - 1);
+                    if (tareas.isEmpty()) {
+                        System.out.println("No hay tareas para eliminar");
+                        break;
+                    }
+
+                    System.out.println("Elige una tarea a eliminar:");
+                    for (int i = 0; i < tareas.size(); i++) {
+                        System.out.println((i + 1) + ". " + tareas.get(i));
+                    }
+
+                    try {
+                        int num = Integer.parseInt(sc.nextLine());
+                        if (num > 0 && num <= tareas.size()) {
+                            tareas.remove(num - 1);
+                            System.out.println("Tarea eliminada");
+                        } else {
+                            System.out.println("Número inválido");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("Debes ingresar un número");
+                    }
                     break;
+
                 case "5":
+                    guardarTareas(tareas);
+                    System.out.println("Tareas guardadas");
                     sc.close();
                     return;
+
+                default:
+                    System.out.println("Opción no válida.");
             }
         }
     }
